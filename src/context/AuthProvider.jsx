@@ -10,19 +10,60 @@ import {
 } from 'firebase/auth'
 import { auth } from '../firebase.js'
 import { AuthContext } from './auth-context.js'
+import { ensureUserProfile, subscribeToProfile } from '../services/users.js'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [profile, setProfile] = useState(null)
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser)
-      setLoading(false)
-    })
+  let stopProfile = () => {}
+  let cancelProfileLoad = () => {}
 
-    return unsubscribe
-  }, [])
+  const stopAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+    cancelProfileLoad()
+    stopProfile()
+
+    let cancelled = false
+    cancelProfileLoad = () => { cancelled = true }
+
+    setUser(firebaseUser)
+    setProfile(null)
+    setLoading(Boolean(firebaseUser))
+
+    if (!firebaseUser) return
+
+    try {
+      await ensureUserProfile(firebaseUser)
+      if (cancelled) return
+
+      stopProfile = subscribeToProfile(
+        firebaseUser.uid,
+        (nextProfile) => {
+          if (cancelled) return
+          setProfile(nextProfile)
+          setLoading(false)
+        },
+        (error) => {
+          if (cancelled) return
+          console.error('Could not load user profile:', error)
+          setLoading(false)
+        },
+      )
+    } catch (error) {
+      if (cancelled) return
+      console.error('Could not create user profile:', error)
+      setLoading(false)
+    }
+  })
+
+  return () => {
+    cancelProfileLoad()
+    stopProfile()
+    stopAuth()
+  }
+}, [])
 
   async function register(name, email, password) {
     const credential = await createUserWithEmailAndPassword(
@@ -49,6 +90,8 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
+    profile,
+    role: profile?.role ?? null,
     loading,
     register,
     login,

@@ -34,6 +34,7 @@ export async function placeOrders(user, cart, details) {
       pickupTime: details.pickupTime,
       vendorId,
       vendorName: lines[0].item.vendorName,
+      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
       items: lines.map(({ item, qty }) => ({
         itemId: item.id,
         name: item.name,
@@ -90,4 +91,24 @@ export function changePickupTime(orderId, pickupTime) {
 // Delete the order. This completes TODO 5.
 export function cancelOrder(orderId) {
   return deleteDoc(doc(db, 'orders', orderId))
+}
+
+export const STATUSES = ['Received', 'Preparing', 'Ready', 'Collected']
+
+export function subscribeToVendorOrders(ownerUid, onData, onError) {
+  const vendorOrders = query(
+    collection(db, 'orders'),
+    where('vendorOwnerUid', '==', ownerUid),
+  )
+
+  return onSnapshot(
+    vendorOrders,
+    (snapshot) =>
+      onData(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))),
+    onError,
+  )
+}
+
+export function updateOrderStatus(orderId, status) {
+  return updateDoc(doc(db, 'orders', orderId), { status })
 }

@@ -104,6 +104,7 @@ useEffect(() => {
   const filteredMenu = menu.map((item) => ({
   ...item,
   vendorName: vendor.name,
+  vendorOwnerUid: vendor.ownerUid ?? null,
 }))
    .filter((item) =>
      selectedTags.every((tag) => (item.tags ?? []).includes(tag))

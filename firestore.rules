@@ -1,0 +1,112 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /users/{uid} {
+      allow read: if request.auth != null
+        && request.auth.uid == uid;
+
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.role == 'student';
+
+      // Users can edit their own profile. Admins can promote students to vendors.
+      allow update: if (
+        request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role
+      ) || (
+        isAdmin()
+        && resource.data.role == 'student'
+        && request.resource.data.role == 'vendor'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+      );
+    }
+
+    match /vendors/{vendorId} {
+      allow read: if resource.data.approved == true
+        || isAdmin()
+        || (request.auth != null && resource.data.ownerUid == request.auth.uid);
+
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.approved == false
+        && request.resource.data.isOpen == false
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'student';
+
+      // An admin can approve a pending application.
+      allow update: if isAdmin()
+        && resource.data.approved == false
+        && request.resource.data.approved == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved']);
+
+      // The owner of an approved café can change its opening status.
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && resource.data.approved == true
+        && request.resource.data.isOpen is bool
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isOpen']);
+
+      match /menu/{itemId} {
+        function ownsApprovedCafe() {
+          let cafe = get(/databases/$(database)/documents/vendors/$(vendorId)).data;
+          return request.auth != null
+            && cafe.ownerUid == request.auth.uid
+            && cafe.approved == true;
+        }
+
+        allow read: if get(
+          /databases/$(database)/documents/vendors/$(vendorId)
+        ).data.approved == true;
+
+        allow create, delete: if ownsApprovedCafe();
+
+        allow update: if ownsApprovedCafe()
+          && request.resource.data.available is bool
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['available']);
+
+        
+      }
+    }
+
+    match /orders/{orderId} {
+      function vendorOwnerForNewOrder() {
+        let vendorId = request.resource.data.vendorId;
+        let cafe = get(/databases/$(database)/documents/vendors/$(vendorId)).data;
+        return cafe.get('ownerUid', null);
+      }
+
+      allow read: if request.auth != null && (
+        resource.data.studentUid == request.auth.uid
+        || isAdmin()
+        || resource.data.vendorOwnerUid == request.auth.uid
+      );
+
+      allow create: if request.auth != null
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == 'Received'
+        && request.resource.data.vendorOwnerUid == vendorOwnerForNewOrder();
+
+      // The vendor can change only the order status.
+      allow update: if request.auth != null
+        && resource.data.vendorOwnerUid == request.auth.uid
+        && request.resource.data.status in ['Preparing', 'Ready', 'Collected']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+
+      // The student can change only the pickup time while the order is Received.
+      allow update: if request.auth != null
+        && resource.data.studentUid == request.auth.uid
+        && resource.data.status == 'Received'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickupTime']);
+
+      allow delete: if request.auth != null
+        && resource.data.studentUid == request.auth.uid
+        && resource.data.status == 'Received';
+    }
+  }
+}

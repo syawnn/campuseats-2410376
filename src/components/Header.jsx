@@ -6,9 +6,10 @@ import { authErrorMessage } from '../authErrors.js'
 
 function Header() {
   const { count: cartCount, clearCart } = useCart()
-  const { user, loading, logout } = useAuth()
+  const { user, role, loading, logout } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState('')
+  
 
   async function handleLogout() {
     setError('')
@@ -42,7 +43,28 @@ function Header() {
         {!loading && (
           user ? (
             <>
-              <span>Hello, {user.displayName || user.email}</span>
+              {role === 'student' && (
+                <NavLink to="/become-vendor" className="link">
+                  Sell food
+                </NavLink>
+              )}
+
+              {role === 'admin' && (
+                <NavLink to="/admin" className="link">
+                  Admin
+                </NavLink>
+              )}
+
+              {role === 'vendor' && (
+                <NavLink to="/dashboard" className="link">
+                  Dashboard
+                </NavLink>
+              )}
+
+              <span>
+                Hello, {user.displayName || user.email}
+                {role && ` (${role})`}
+              </span>
               <button
                 type="button"
                 className="btn"

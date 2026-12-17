@@ -445,3 +445,182 @@ start; }
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+
+.vendor-dashboard {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.dashboard-heading,
+.dashboard-item-row,
+.dashboard-item-actions,
+.dashboard-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-heading,
+.dashboard-item-row {
+  justify-content: space-between;
+}
+
+.dashboard-heading h2,
+.vendor-dashboard h3 {
+  margin: 0;
+}
+
+.dashboard-toggle {
+  gap: 6px;
+  color: #526068;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.dashboard-toggle input {
+  width: auto;
+  margin: 0;
+}
+
+.dashboard-menu-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.vendor-dashboard .card {
+  margin: 0;
+  padding: 16px;
+}
+
+.dashboard-menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-menu-item {
+  padding-block: 12px;
+  border-bottom: 1px solid #e7eaec;
+}
+
+.dashboard-item-row .muted {
+  margin-top: 3px;
+  font-size: 0.9rem;
+}
+
+.dashboard-delete {
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  color: #a32c2c;
+  cursor: pointer;
+}
+
+.dashboard-delete:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dashboard-add-form,
+.dashboard-field {
+  display: grid;
+  gap: 8px;
+}
+
+.dashboard-add-form {
+  gap: 12px;
+}
+
+.dashboard-field {
+  font-weight: 600;
+}
+
+.dashboard-field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d6dadd;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+
+.dashboard-add-form > .btn {
+  width: 100%;
+}
+
+.vendor-dashboard .dietary-filters {
+  min-width: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.vendor-dashboard .dietary-filters legend {
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+}
+
+.vendor-dashboard .dietary-filter-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.vendor-dashboard .dietary-filter-row {
+  gap: 5px;
+  padding: 2px 0;
+  border: 0;
+  font-size: 0.85rem;
+}
+
+.vendor-dashboard .dietary-filter-row small {
+  display: none;
+}
+
+.dashboard-orders .cart-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.dashboard-orders .cart-name,
+.dashboard-orders .muted {
+  grid-column: 1;
+  margin: 0;
+}
+
+.dashboard-orders .tag {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+
+.dashboard-orders .btn {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+@media (max-width: 680px) {
+  .dashboard-menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-heading,
+  .dashboard-item-row {
+    flex-wrap: wrap;
+  }
+}
