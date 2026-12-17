@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-
+import DietaryFilters from './DietaryFilters.jsx'
 import { Loading } from './Status.jsx'
 import { useSubscription } from '../hooks/useSubscription.js'
 import {
   addMenuItem,
   deleteMenuItem,
   setItemAvailable,
-
+  setItemTags,
   subscribeToMenu,
 } from '../services/vendors.js'
 
@@ -15,7 +15,7 @@ const EMPTY_FORM = {
   description: '',
   price: '',
   category: '',
- 
+  tags: [],
 }
 
 const FIELDS = [
@@ -25,7 +25,11 @@ const FIELDS = [
   { name: 'category', label: 'Category', type: 'text' },
 ]
 
-
+function toggleTag(tags, tag) {
+  return tags.includes(tag)
+    ? tags.filter((value) => value !== tag)
+    : [...tags, tag]
+}
 
 function MenuManager({ vendorId }) {
   const { data: menu, loading, error } = useSubscription(
@@ -147,7 +151,16 @@ function MenuManager({ vendorId }) {
                 </div>
               </div>
 
-              
+              <DietaryFilters
+                legend={`Dietary tags for ${item.name}`}
+                selectedTags={item.tags ?? []}
+                disabled={saving}
+                onTagChange={(tag) =>
+                  saveChange(() =>
+                    setItemTags(vendorId, item.id, toggleTag(item.tags ?? [], tag))
+                  )
+                }
+              />
             </li>
           ))}
         </ul>
@@ -186,7 +199,17 @@ function MenuManager({ vendorId }) {
           <img src={photoPreview} alt="Selected menu photo" width="140" />
         )}
 
-        
+        <DietaryFilters
+          legend="Dietary tags"
+          selectedTags={values.tags}
+          disabled={saving}
+          onTagChange={(tag) =>
+            setValues((previous) => ({
+              ...previous,
+              tags: toggleTag(previous.tags, tag),
+            }))
+          }
+        />
 
         <button type="submit" className="btn" disabled={saving}>
           Add item

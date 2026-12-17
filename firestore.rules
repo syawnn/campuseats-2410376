@@ -70,7 +70,9 @@ service cloud.firestore {
           && request.resource.data.available is bool
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['available']);
 
-        
+        allow update: if ownsApprovedCafe()
+          && request.resource.data.tags is list
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tags']);
       }
     }
 

@@ -3,10 +3,15 @@ const DIETARY_OPTIONS = [
   { tag: 'Dairy-free', description: 'No milk or dairy ingredients.' },
 ]
 
-function DietaryFilters({ selectedTags, onTagChange }) {
+function DietaryFilters({
+  selectedTags,
+  onTagChange,
+  legend = 'Dietary preferences',
+  disabled = false,
+}) {
   return (
-    <fieldset className="dietary-filters">
-      <legend>Dietary preferences</legend>
+    <fieldset className="dietary-filters" disabled={disabled}>
+      <legend>{legend}</legend>
 
       <div className="dietary-filter-card">
         {DIETARY_OPTIONS.map(({ tag, description }) => (

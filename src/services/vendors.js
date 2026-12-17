@@ -150,3 +150,7 @@ export function setItemAvailable(vendorId, itemId, available) {
 export function deleteMenuItem(vendorId, itemId) {
   return deleteDoc(doc(db, 'vendors', vendorId, 'menu', itemId))
 }
+
+export function setItemTags(vendorId, itemId, tags) {
+  return updateDoc(doc(db, 'vendors', vendorId, 'menu', itemId), { tags })
+}
