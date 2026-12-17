@@ -56,3 +56,62 @@ where('tags', 'array-contains-any', selectedTags.slice(0, 10))
 The onSnapshot() listener returns matching items and updates the menu
 when Firestore data changes. When no tags are selected, the query
 reads all menu items.
+
+
+# Week 7 reflection
+
+1. Explain one Firestore rule
+
+allow update: if ownsApprovedCafe()
+  && request.resource.data.tags is list
+  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tags']);
+
+
+Loading older messages…
+User attachment
+The checkboxes are showing, but MenuManager.jsx hasn’t imported setItemTags. At the top of src/components/MenuManager.jsx, add it to your existing vendor service import:
+
+import {
+  addMenuItem,
+  deleteMenuItem,
+  setItemAvailable,
+  setItemTags,
+  subscribeToMenu,
+} from '../services/vendors.js'
+Also check that src/services/vendors.js contains this export:
+
+export function setItemTags(vendorId, itemId, tags) {
+  return updateDoc(doc(db, 'vendors', vendorId, 'menu', itemId), { tags })
+}
+Save both files, tick a dietary tag on an existing item, then refresh. The tag should stay checked if it saved to Firestore.
+
+done
+B6, Step 2 — Screenshot the dietary-tag rule
+Open Firestore → Rules → Rules Playground and simulate a student trying to change the tags on the menu item you just tested.
+
+Setting	What to enter
+Simulation type	Update
+Location	/vendors/VENDOR_ID/menu/ITEM_ID using the actual document IDs from Data
+Authenticated	On, with a student’s UID
+Document data	Set tags to an array containing a different selection, such as ["Dairy-free"] if the item currently has only Vegetarian
+Click Run. You should see Denied. Capture the result with Windows + Shift + S and save it as docs/m2/fig-3-2-feature-rule.png. That’s the screenshot Lab 7 asks for as evidence that only the café owner can change its dietary tags.
+
+done
+Lab 7 — Add your Week 7 reflection
+Open REFLECTION.md in your CampusEats project root and add a ## Week 7 section below your earlier weeks. The lab asks for 4–8 sentences per answer in your own words. Use this draft to get started.
+
+1. Explain one Firestore rule
+
+allow update: if ownsApprovedCafe()
+  && request.resource.data.tags is list
+  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tags']);
+
+I used this rule to protect dietary tags on menu items. ownsApprovedCafe() checks that the user is signed in and owns the approved café. The second condition checks that tags is a list. The last condition checks that this rule only allows changes to tags. In Rules Playground, the update was denied when I tested it using a student’s UID.
+
+2. Who can read and write each collection ?
+
+Users can read and edit their own profiles while admins can promote a student to vendor. Anyone can read approved cafés, café owners can read their own applications and change their café’s opening status after approval and admins can read and approve pending applications. Anyone can read menu items from approved cafés, while the café owner can add or delete items and update their availability or dietary tags. Students can read and create their own orders and they can change the pickup time or cancel only while the order is Received. Vendors can read orders for their café and change their status, while admins can read all orders.
+
+3. Why is hiding vendor buttons in React insufficient ?
+
+Hiding a button controls what users see on the page. A signed-in user can still send a request directly to Firestore. Firestore Security Rules check the user’s identity and the fields they are trying to change. When I simulated a student changing a menu item, Firestore denied the request because the student did not own the café.

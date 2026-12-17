@@ -63,3 +63,16 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   in React using every(), which required all selected tags to match.
   The Week 6 task required a Firestore array-contains-any query.
   This was corrected so items matching any selected tag are returned.
+
+
+  ## Week 7
+
+- Tool used: ChatGPT.
+- What I asked: Help with student, vendor, and admin roles, Firestore rules,
+  the vendor dashboard, and my dietary tags feature.
+- What I kept or changed: I used the suggested role checks and Firestore
+  queries. I changed the dashboard layout to match the lab example and tested
+  which requests were allowed or denied in Rules Playground.
+- One thing the AI missed: The first fix only changed the vendor query.
+  The page still failed because the published Firestore test rules had
+  expired. I checked the Rules tab and published the new rules.
