@@ -1,3 +1,4 @@
+import { filterByDietaryTags } from '../features.js'
 import { useParams, useSearchParams } from 'react-router'
 import { useVendor } from '../hooks/useVendor.js'
 import MenuList from '../components/MenuList.jsx'
@@ -101,14 +102,11 @@ useEffect(() => {
     return <p className="muted">Vendor not found.</p>
   }
 
-  const filteredMenu = menu.map((item) => ({
-  ...item,
-  vendorName: vendor.name,
-  vendorOwnerUid: vendor.ownerUid ?? null,
-}))
-   .filter((item) =>
-     selectedTags.every((tag) => (item.tags ?? []).includes(tag))
-   )
+  const filteredMenu = filterByDietaryTags(menu, selectedTags).map(item => ({
+    ...item,
+    vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
+  }))
 
   return (
   <section>
