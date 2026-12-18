@@ -115,3 +115,16 @@ Users can read and edit their own profiles while admins can promote a student to
 3. Why is hiding vendor buttons in React insufficient ?
 
 Hiding a button controls what users see on the page. A signed-in user can still send a request directly to Firestore. Firestore Security Rules check the user’s identity and the fields they are trying to change. When I simulated a student changing a menu item, Firestore denied the request because the student did not own the café.
+## Week 8
+
+### 1. What bugs would the tests catch?
+
+The checkout tests accept 07:00 and 22:00 and reject times just outside those hours. Changing the opening time to 09:00 made the 07:00 test fail. The menu card tests check that an available dish is added once and that a sold-out dish has a disabled button. The route tests catch an accidental redirect of a signed-in student or a guest getting through to Orders. The dietary tests catch a dish appearing when it matches only one of two selected tags.
+
+### 2. How was CampusEats deployed?
+
+The first attempt to install the testing tools failed because the development environment blocked access to the npm registry. Retrying with network permission installed the tools and the Firebase CLI. Firebase Hosting serves the Vite build from `dist` and rewrites requests to `/index.html` so React Router can handle direct visits. After checking the Firebase login, Codex ran `npm run deploy` to build the site and release Hosting and Firestore rules. The live site is https://campuseats-2410376.web.app. The /orders path returned the deployed app, and refreshing /vendor/2410376-wani-cafe loaded the Wani Cafe menu.
+
+### 3. What would I change?
+
+I would separate dietary filtering from the vendor page earlier. Firestore's array-contains-any query can return a dish that matches just one selected tag. A student who selects two tags expects both to apply. Keeping that rule in a pure function makes it possible to test the difference without signing in or loading a real menu.

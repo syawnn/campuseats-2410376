@@ -1,20 +1,16 @@
-# React + Vite
+# CampusEats
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+[Live site](https://campuseats-2410376.web.app) | [Wani Cafe](https://campuseats-2410376.web.app/vendor/2410376-wani-cafe) | [My orders](https://campuseats-2410376.web.app/orders)
 
-Currently, two official plugins are available:
+CampusEats lets students browse campus vendors, filter dishes by dietary tags and order for pickup. A dish must match every selected tag.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Development
 
-## React Compiler
+Run `npm ci` and configure the Firebase web app variables used in `src/firebase.js` in a local `.env.local` file. Start Vite with `npm run dev`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-
+- `npm test` watches for changes. Use `npm run test:run` for a single run.
+- `npm run build` creates the production site in `dist`.
+- `npm run deploy` rebuilds and publishes both Hosting and Firestore rules to `campuseats-2410376`. Sign in with `npx firebase login` first.
 
 ## Vendor data credits
 - Wani Cafe: 2410376

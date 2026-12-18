@@ -76,3 +76,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - One thing the AI missed: The first fix only changed the vendor query.
   The page still failed because the published Firestore test rules had
   expired. I checked the Rules tab and published the new rules.
+## Week 8
+
+- Tool and request - OpenAI Codex was asked to complete Lab 8, deploy CampusEats and push the Week 8 changes.
+- Work retained - Codex kept the existing memoized menu card and cart callbacks, added lazy routes, extracted checkout and dietary logic, wrote tests and configured Firebase Hosting. It also drafted the Week 8 reflection.
+- Correction - Codex initially described the vendor deep link as verified after checking only the HTTP response. A successful rewrite proves that the app loads, but the vendor ID must also match a real Firestore document. Codex followed the Wani Cafe link and verified the menu after a refresh.
+- Verification - Temporarily changing the counter limit and opening hour caused two failures. After restoring both conditions, all 18 tests passed.

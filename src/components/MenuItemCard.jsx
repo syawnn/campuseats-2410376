@@ -1,3 +1,5 @@
+import { memo } from 'react'
+
 function MenuItemCard({ item, onAdd }) {
   return (
     <article className="card menu-card">
@@ -22,10 +24,7 @@ function MenuItemCard({ item, onAdd }) {
       <button
         className="btn"
         disabled={!item.available}
-        onClick={() => {
-          console.log('Adding:', item)
-          onAdd(item)
-}}
+        onClick={() => onAdd(item)}
       >
         {item.available ? 'Add to cart' : 'Sold out'}
       </button>
@@ -33,4 +32,4 @@ function MenuItemCard({ item, onAdd }) {
   )
 }
 
-export default MenuItemCard
+export default memo(MenuItemCard)
