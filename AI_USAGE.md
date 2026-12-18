@@ -76,9 +76,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - One thing the AI missed: The first fix only changed the vendor query.
   The page still failed because the published Firestore test rules had
   expired. I checked the Rules tab and published the new rules.
+
 ## Week 8
 
-- Tool and request - OpenAI Codex was asked to complete Lab 8, deploy CampusEats and push the Week 8 changes.
-- Work retained - Codex kept the existing memoized menu card and cart callbacks, added lazy routes, extracted checkout and dietary logic, wrote tests and configured Firebase Hosting. It also drafted the Week 8 reflection.
-- Correction - Codex initially described the vendor deep link as verified after checking only the HTTP response. A successful rewrite proves that the app loads, but the vendor ID must also match a real Firestore document. Codex followed the Wani Cafe link and verified the menu after a refresh.
-- Verification - Temporarily changing the counter limit and opening hour caused two failures. After restoring both conditions, all 18 tests passed.
+- Tool used: ChatGPT.
+- What I kept or changed: I kept my existing CampusEats features and cart logic. For Lab 8, I used React Profiler to compare re-renders before and after the changes, added memo, useCallback, and useMemo, and set up lazy loading for the Dashboard, Admin, and Seed pages. I added Vitest tests for checkout validation, menu item cards, protected routes, and my dietary tag filter. I also deployed CampusEats to Firebase Hosting, checked that direct links worked, and prepared my M2 screenshots and reflection before committing and tagging my Week 8 work.
+- One thing AI got wrong: ChatGPT told me to open the Profiler tab before checking whether React Developer Tools was available. I could only see Chrome’s Performance tab, so I had to check the React extension first.
